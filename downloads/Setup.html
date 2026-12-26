@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Skylight · USB</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6fc;color:#172743;font:16px/1.55 system-ui;margin:4vh auto;max-width:650px;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between}h1{font-size:28px}h2{font-size:20px;margin:0}
+section{background:white;margin:14px 0;border-radius:20px;padding:24px;box-shadow:0 4px 18px #283b5b08}
+button,select,input{font:inherit;padding:10px 14px;border:1px solid #cad5e5;background:white;border-radius:12px;color:inherit;max-width:100%}
+button{background:#145ad4;color:white;font-weight:600;cursor:pointer;margin:6px 0;border:0}
+button:disabled{background:#d6deeb;color:#455765;cursor:default}label{display:block;margin:12px 0}
+input:not([type=checkbox]){width:100%}#status,#note{font-weight:600}#note{color:#933314}#pin{font-size:30px;display:block;letter-spacing:.1em}small{display:block;color:#536480}
+</style>
+<header><h1>Skylight · USB</h1><select aria-label="Language" id="lang"><option value="en">English</option><option value="de">Deutsch</option></select></header>
+<section><h2 data-de="1 · ESP32 verbinden">1 · Connect ESP32</h2>
+<p data-de="Für Boards mit Skylight 0.5. Andere USB-Tabs schliessen und in Edge oder Chrome den Espressif-Anschluss wählen.">For boards running Skylight 0.5. Close other USB tabs and select the Espressif port in Edge or Chrome.</p>
+<button id="connect" data-de="USB verbinden">Connect USB</button> <button id="close" disabled data-de="Trennen">Disconnect</button>
+<div role="status" id="status"></div><div role="alert" id="note"></div></section>
+<section id="lamp" hidden><h2 data-de="2 · Skylight koppeln">2 · Pair Skylight</h2>
+<p data-de="Teste den Touchscreen. Schalte die Leuchte am Wandschalter 15 Sekunden aus und wieder ein. Starte die Kopplung innerhalb von zwei Minuten. Ein belegter Fernbedienungsplatz kann ersetzt werden.">Test the touchscreen. Turn the wall switch off for 15 seconds, then back on. Start pairing within two minutes. Pairing may replace an existing remote.</p>
+<label><input type="checkbox" id="own"> <span data-de="Nur meine eigene Skylight ist zur Kopplung bereit.">Only my own Skylight is ready for pairing.</span></label>
+<button id="pair" disabled data-de="Kopplung starten">Start pairing</button>
+<button id="blink" disabled data-de="Meine Leuchte hat geblinkt">My light blinked</button>
+<button id="cancel" disabled data-de="Abbrechen">Cancel</button></section>
+<section id="wifi" hidden><h2 data-de="3 · WLAN">3 · Wi-Fi</h2>
+<p data-de="Nur privates 2,4-GHz-WLAN verwenden. Die Web-App hat keine Anmeldung. Zugangsdaten gehen per USB an den ESP32. Nach dem Neustart USB erneut verbinden.">Use private 2.4 GHz Wi-Fi. The web app has no login. The ESP32 receives your credentials via USB. Reconnect USB after restart.</p>
+<label><span data-de="WLAN-Name">Network name</span><input id="ssid" autocomplete="off" spellcheck="false" maxlength="32"></label>
+<label><span data-de="Passwort">Password</span><input id="pass" type="password" autocomplete="off" maxlength="63"></label>
+<button id="join" data-de="Speichern und neu starten">Save and restart</button></section>
+<section id="apple" hidden><h2>4 · Apple Home</h2>
+<p id="home"></p><button id="code" disabled data-de="Code 60 Sekunden anzeigen">Show code for 60 seconds</button>
+<output id="pin"></output>
+<small data-de="In Apple Home über + ein Gerät hinzufügen, «Weitere Optionen» antippen und Skylight C6 wählen. Code geheim halten.">In Apple Home, tap + → Add Accessory → More Options and choose Skylight C6. Keep the code private.</small></section>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), t=(en,de)=>$('lang').value==='de'?de:en;
+const en=['Starting','Ready','Watch your lamp','Waiting for confirmation','Checking the lamp','Lamp paired','No reply','Multiple lamps responded','Storage error','Radio error','Timed out'];
+const de=['Start','Bereit','Beobachte die Leuchte','Warte auf Bestätigung','Prüfe Leuchte','Leuchte gekoppelt','Keine Antwort','Mehrere Leuchten antworten','Speicherfehler','Funkfehler','Zeit abgelaufen'];
+let port,reader,poll,timer,last,phase=-1,home=0,touch=0,pulses=0,busy=false;
+function clearPin(){clearTimeout(timer);$('pin').textContent=''}
+function render(){
+ $('status').textContent=phase<0?'':t(en[phase],de[phase]);
+ $('lamp').hidden=phase<1||phase===5;
+ $('wifi').hidden=$('apple').hidden=phase!==5;
+ $('pair').disabled=!([1,10].includes(phase)&&$('own').checked&&touch===2);
+ $('blink').disabled=!(phase===3||phase===2&&pulses>0);
+ $('cancel').disabled=![2,3,4,6,7].includes(phase);
+ $('code').disabled=home!==2;
+ if(home!==2)clearPin();
+ $('home').textContent=home===3?t('Already paired','Bereits gekoppelt'):home===2?t('Ready to pair','Bereit zur Kopplung'):t('Waiting for Wi-Fi','Warte auf WLAN');
+}
+$('lang').onchange=()=>{
+ document.documentElement.lang=$('lang').value;
+ document.querySelectorAll('[data-de]').forEach(el=>{el.dataset.en??=el.textContent;el.textContent=t(el.dataset.en,el.dataset.de)});
+ render();
+};
+$('own').onchange=render;
+async function disconnect(message=''){
+ if(!port)return;
+ const p=port,r=reader;port=reader=null;clearInterval(poll);
+ $('note').textContent=message;phase=-1;home=0;$('pass').value=$('ssid').value='';$('own').checked=false;
+ $('close').disabled=true;render();
+ try{await r?.cancel()}catch{}
+ try{r?.releaseLock();await p.close()}catch{}
+ $('connect').disabled=false;
+}
+async function send(cmd){
+ if(!port||busy)return;
+ busy=true;let writer;
+ try{
+  writer=port.writable.getWriter();
+  await writer.write(new TextEncoder().encode('SKY1 '+cmd+'\n'));
+ }catch{void disconnect(t('Reconnect USB','USB erneut verbinden'))}
+ finally{writer?.releaseLock();busy=false}
+}
+function line(s){
+ const m=/^SKY1 S (\d{1,2}) (-1|0|1) (\d+) ([012]) ([0123]) (\d+) (\d+)$/.exec(s);
+ if(m&&Number(m[1])<=10){last=Date.now();phase=+m[1];touch=+m[4];home=+m[5];pulses=+m[7];render()}
+ if(s==='SKY1 ERROR')$('note').textContent=t('Command declined. Check this step.','Eingabe abgelehnt. Schritt prüfen.');
+ if(s==='SKY1 RESTART')void disconnect(t('Restarting. Reconnect USB.','Neustart. USB erneut verbinden.'));
+ if(home===2&&/^SKY1 CODE \d{8}$/.test(s)){
+  clearPin();$('pin').textContent=s.slice(10).replace(/^(...)(..)(...)$/,'$1-$2-$3');timer=setTimeout(clearPin,60000);
+ }
+}
+$('connect').onclick=async()=>{
+ $('connect').disabled=true;$('note').textContent='';
+ let p;
+ try{
+  p=await navigator.serial.requestPort({filters:[{usbVendorId:0x303a,usbProductId:0x1001}]});
+  await p.open({baudRate:115200,bufferSize:8192});port=p;
+  const r=reader=p.readable.getReader(),decoder=new TextDecoder();let buf='';
+  $('close').disabled=false;last=Date.now();send('STAT');
+  poll=setInterval(()=>Date.now()-last>15000?disconnect(t('No firmware reply','Keine Antwort der Firmware')):send('STAT'),1000);
+  while(port===p){
+   const {done,value}=await r.read();if(done||port!==p)break;
+   const lines=(buf+decoder.decode(value,{stream:true})).split('\n');buf=lines.pop().slice(-200);
+   for(const l of lines)if(port===p)line(l.trim());
+  }
+ }catch{if(!port)$('note').textContent=t('Choose the USB port in Chrome or Edge.','USB-Anschluss in Chrome oder Edge wählen.')}
+ finally{if(p&&port===p)await disconnect(t('Reconnect USB','USB erneut verbinden'));if(!port)$('connect').disabled=false}
+};
+$('close').onclick=()=>disconnect();
+for(const id of ['pair','blink','cancel','code'])$(id).onclick=()=>{$('note').textContent='';send(id.toUpperCase())};
+$('join').onclick=async()=>{
+ const bytes=id=>new TextEncoder().encode($(id).value),hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+ const name=bytes('ssid'),pass=bytes('pass');
+ if(name.length<1||name.length>32||pass.length<8||pass.length>63){
+  $('note').textContent=t('Name 1–32 bytes, password 8–63 bytes.','Name 1–32 Bytes, Passwort 8–63 Bytes.');pass.fill(0);return;
+ }
+ $('note').textContent='';$('pass').value='';$('join').disabled=true;
+ await send('WIFI '+hex(name)+' '+hex(pass));pass.fill(0);$('join').disabled=false;
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearPin()});
+window.addEventListener('pagehide',()=>disconnect());
+</script>
+</html>

@@ -1,0 +1,53 @@
+<svg viewBox="0 0 720 440" class="sky" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <linearGradient id="air" x2="0" y2="1">
+   <stop stop-color="var(--top)"/><stop offset=".4" stop-color="var(--mid)"/><stop offset=".77" stop-color="var(--horizon)"/>
+  </linearGradient>
+  <linearGradient id="lake" x2=".2" y2="1">
+   <stop stop-color="var(--horizon)"/><stop offset=".4" stop-color="var(--mid)"/><stop offset="1" stop-color="var(--far)"/>
+  </linearGradient>
+  <radialGradient id="shine">
+   <stop stop-color="#fffdd2" stop-opacity=".95"/><stop offset=".38" stop-color="#ffde95" stop-opacity=".54"/><stop offset="1" stop-color="#ffdda5" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="ridge" x2="0" y2="1">
+   <stop stop-color="var(--peak)"/><stop offset="1" stop-color="var(--far)"/>
+  </linearGradient>
+  <linearGradient id="front" x2="0" y2="1">
+   <stop stop-color="var(--near)"/><stop offset="1" stop-color="#101b3c"/>
+  </linearGradient>
+  <linearGradient id="mist">
+   <stop stop-color="#fff" stop-opacity=".08"/><stop offset=".6" stop-color="#fff" stop-opacity=".48"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/>
+  </linearGradient>
+  <path id="tree" d="M0 0l-3-9 6 2-14-15 7 1-6-11 5 1-4-11 5 3-3-12 3 1 4-20 4 20 3-1-4 14 5-4-4 13 5-3-5 11 7-2-10 14 4-1L3 0Z" />
+ </defs>
+ <rect width="720" height="440" fill="url(#air)"/>
+ <g id="stars" fill="#fff7d3"></g>
+ <g id="sun" transform="translate(483 161)">
+  <circle r="216" fill="url(#shine)"/><circle r="88" fill="#fff" opacity=".075"/>
+  <circle r="64" fill="#fff" opacity=".13"/><circle r="43" fill="#fffbe2"/>
+ </g>
+ <g fill="url(#mist)">
+  <path d="M248 123q26-5 58-6t59-3q15-9 43-9 23-5 45 7l43 3 36 8Z"/>
+  <path d="M469 188l44-8 52-1 41-16q25-4 53 8l61-6v23Z"/>
+  <path d="M93 104l42-2q22-12 42-11 25 2 35 11l85 8H94Z"/>
+  <path d="M307 158l24-5 42 1 20 4Z"/>
+ </g>
+ <g fill="none" stroke="#2a3356" stroke-linecap="round" opacity=".69">
+  <path stroke-width="3" d="M344 78q9-1 14 6 3-8 14-10"/><path stroke-width="2.5" d="M392 58q6-1 10 4 3-6 10-7"/>
+  <path stroke-width="2" d="M389 95q7 0 9 4 2-6 8-6"/>
+ </g>
+ <path d="M0 190l60-34 32 6 50-20 96 46 21 8 60 27 43-10 43 19 32-8 18 5 52-22 46 18 51-28 116 32v125H0Z" fill="var(--far)" opacity=".72"/>
+ <path d="M0 280l197-89 37-21 39 16 30-9 20-12 53 37 23 5 39 31 25 2 59-21 96-45 87-48 15 14v175H0Z" fill="url(#ridge)"/>
+ <path d="M260 194l42-18 21-11 53 37 24 5 12 11-29-4-40-20 2 10-23-23-9 7-2-6-13 9-1-5Z" fill="#ffe8e0" opacity=".68"/>
+ <path d="M510 231l59-34 52-32 19-3 28-24 18 1 34-27v203H415Z" fill="var(--peak)"/>
+ <path d="M568 198l52-34 20-3 28-23 18 1 34-27-37 37-11-1-16 13 4 4-27 4-23 19 2-9Z" fill="var(--horizon)" opacity=".74"/>
+ <path d="M0 136l76 15 88 41 45 1 62 27 43 5 75 36 45 6 48 22H0Z" fill="var(--near)" opacity=".72"/>
+ <path d="M720 171l-61 38-39 9-32 21-60 9-95 39h287Z" fill="var(--near)" opacity=".76"/>
+ <path d="M0 285H720V440H0Z" fill="url(#lake)"/>
+ <g id="reflection" fill="#fff5cd"></g>
+ <path d="M720 227q-44 2-63 19-21 7-51 23-44 13-75 27l189 5ZM0 162l105 35 65 35 87 26 79 34 61 12-92 14L0 343Z" fill="var(--near)"/>
+ <g id="forest" fill="var(--near)"></g>
+ <path d="M0 219l87 23 104 56 177 45 59 18-259 79H0ZM720 280l-74 37-36 27-55 19-97 33-62 14-55 30h379Z" fill="url(#front)"/>
+ <g id="pines" fill="#17294b"></g>
+ <path d="M720 366q-69 3-114 27t-125 47h239Z" fill="#142040"/>
+</svg>

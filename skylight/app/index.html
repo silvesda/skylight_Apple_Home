@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Skylight">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Skylight</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><img width="36" height="36" alt="" src="/apple-touch-icon.png">Skylight</div>
+ <button class="badge" id="connection" aria-label="Einstellungen und Verbindungsstatus anzeigen"><i></i><span id="network">Verbinde</span><b id="clock"></b></button>
+</header>
+<button id="retry" class="notice" hidden>Keine Verbindung zum ESP32. Prüfe das WLAN oder tippe hier, um es erneut zu versuchen.</button>
+<main id="app" hidden>
+ <button id="offline" class="notice" hidden>ESP32 nicht erreichbar · Erneut verbinden</button>
+ <div id="warning" class="notice" hidden></div>
+ <section id="light" class="page">
+  <div class="column">
+   <div class="landscape" id="hero">
+    <!--ART-->
+    <div class="shade"></div>
+    <div class="topline">
+     <span class="powerLabel"><i></i><span id="powerStatus"></span></span>
+     <button id="power" aria-label="Licht schalten" data-icon="power"></button>
+    </div>
+    <div class="heroText">
+     <div class="sub" id="source"></div>
+     <h1 id="scene"></h1>
+     <button class="heroPlan" id="mini" aria-label="Verlauf im Tagesplan öffnen">
+      <span class="track"><span id="miniStrip" class="strip"></span><span id="nowLine" hidden></span></span>
+      <span class="scale"><span id="trackStart"></span><span class="next" id="next"></span><span id="trackEnd"></span></span>
+     </button>
+    </div>
+   </div>
+   <div class="surface dim">
+    <button data-key="7" data-icon="minus" aria-label="Dunkler"></button>
+    <div><span data-icon="sun"></span> Helligkeit</div>
+    <button data-key="8" data-icon="plus" aria-label="Heller"></button>
+   </div>
+   <div id="unknown" class="manual" hidden><span>Kein aktueller Lichtstatus</span><button data-key="10">An</button><button data-key="9">Aus</button></div>
+  </div>
+  <div class="column">
+   <div class="title"><h2>Szenen</h2><small id="selected"></small></div>
+   <div class="scenes" id="scenes"></div>
+   <p class="tip" id="hint"></p>
+  </div>
+ </section>
+ <section id="plan" hidden class="page">
+  <div class="column">
+   <div class="title"><h1>Tagesplan</h1><button id="reset" class="text" hidden>Zurücksetzen</button></div>
+   <div class="surface setup">
+    <button id="daily" role="switch" aria-checked="false"><span>Täglich starten</span><span class="switch"></span></button>
+    <div class="start"><b>Beginn des Aufdimmens</b><small>Zeit auf dem ESP32</small></div>
+    <div class="stepTime">
+     <button data-step="60" data-icon="plus" aria-label="Eine Stunde später"></button><button data-step="5" data-icon="plus" aria-label="Fünf Minuten später"></button>
+     <div class="digits" id="time" aria-live="polite"></div>
+     <button data-step="-60" data-icon="minus" aria-label="Eine Stunde früher"></button><button data-step="-5" data-icon="minus" aria-label="Fünf Minuten früher"></button>
+    </div>
+    <button class="primary" id="save" disabled>Speichern</button>
+    <div id="saveNote" aria-live="polite"></div>
+   </div>
+   <div class="tip" id="planHint"></div>
+   <div class="title"><h2>Automationen</h2><small>Einmalig starten</small></div>
+   <div class="routines">
+    <button class="surface" data-routine="11"><span class="peach" data-icon="dawn"></span><b>Aufstehen</b><small id="wakeDuration"></small></button>
+    <button class="surface" data-routine="12"><span class="purple" data-icon="night"></span><b>Zu Bett gehen</b><small>30 Minuten</small></button>
+   </div>
+
+  </div>
+  <div class="column">
+   <div class="title curveTitle"><h2>Verlauf</h2><small id="duration"></small>
+    <button id="editCurve" aria-controls="editor" aria-expanded="false" data-icon="pen" aria-label="Verlauf bearbeiten"></button>
+   </div>
+   <div class="surface preview">
+    <div class="strip" id="strip"></div>
+    <div class="ends" id="fullTimes"></div>
+    <div id="editor" hidden>
+     <div class="adjust" data-part="-1" role="group" aria-label="Hellphase">
+      <b style="--tone:#ffbd34">Hellphase</b>
+      <button data-icon="minus" aria-label="Kürzer" data-adjust="-1"></button>
+      <output></output>
+      <button data-icon="plus" aria-label="Länger" data-adjust="1"></button>
+     </div>
+     <div class="adjust" data-part="0" role="group" aria-label="Relax">
+      <b style="--tone:#e87a48">Relax</b>
+      <button data-icon="minus" aria-label="Kürzer" data-adjust="-1"></button>
+      <output></output>
+      <button data-icon="plus" aria-label="Länger" data-adjust="1"></button>
+     </div>
+     <div class="adjust" data-part="1" role="group" aria-label="Refresh">
+      <b style="--tone:#00a2af">Refresh</b>
+      <button data-icon="minus" aria-label="Kürzer" data-adjust="-1"></button>
+      <output></output>
+      <button data-icon="plus" aria-label="Länger" data-adjust="1"></button>
+     </div>
+     <div class="adjust" data-part="2" role="group" aria-label="Energize">
+      <b style="--tone:#347ff1">Energize</b>
+      <button data-icon="minus" aria-label="Kürzer" data-adjust="-1"></button>
+      <output></output>
+      <button data-icon="plus" aria-label="Länger" data-adjust="1"></button>
+     </div>
+     <div class="adjust" data-part="3" role="group" aria-label="Focus">
+      <b style="--tone:#eaa123">Focus</b>
+      <button data-icon="minus" aria-label="Kürzer" data-adjust="-1"></button>
+      <output></output>
+      <button data-icon="plus" aria-label="Länger" data-adjust="1"></button>
+     </div>
+     <p class="tip">Relax, Refresh und Energize gelten jeweils morgens und abends. Die Nachbarphasen gleichen Änderungen aus. Die Hellphase änderst du separat.</p>
+     <div class="curveActions"><button class="text" id="undoCurve">Abbrechen</button><button class="primary" id="curveSave">Tagesplan speichern</button></div>
+     <small id="curveNote" role="status"></small>
+    </div>
+    <ol id="rows"></ol>
+   </div>
+   <p class="tip">Rest begleitet den Sonnenaufgang und den Sonnenuntergang je 30 Minuten. Die Leuchte dimmt in einzelnen Schritten.</p>
+  </div>
+ </section>
+ <section id="device" hidden class="page">
+  <div class="column">
+   <div class="title"><h1>Einstellungen</h1></div>
+   <article class="surface info">
+    <div class="deviceHead"><img width="54" height="54" alt="" src="/apple-touch-icon.png"><div><h2>Skylight C6</h2><span id="location"></span></div></div>
+    <dl id="facts"></dl>
+    <button class="plain" id="reload">Status aktualisieren</button>
+   </article>
+   <p class="tip">Der Lichtstatus kommt von der Leuchte. «Letzte Szene» zeigt den letzten Szenenbefehl vom ESP32. Änderungen an der Originalfernbedienung können davon abweichen.</p>
+   <details class="surface info" id="test" hidden>
+    <summary>Status-Test <small id="testStep"></small></summary>
+    <div class="trialSteps" aria-hidden="true"><span>Refresh</span><span>Dim down</span><span>Rest</span></div>
+    <p id="testGuide" role="status"></p>
+    <button class="primary" id="readTest">Jetzt abfragen</button>
+    <div id="testData" hidden>
+     <table aria-label="Antworten der Leuchte auf die drei Abfragen">
+      <thead><tr><th scope="col">Antwort</th><th scope="col">Refresh</th><th scope="col">Dim −</th><th scope="col">Rest</th></tr></thead>
+      <tbody id="testRows"></tbody>
+     </table>
+     <small>Rohwerte der Leuchte · K steht für Kelvin.<br>– bedeutet keine gültige Antwort. Szene 0 bedeutet keine aktive Standardszene.</small>
+     <p id="testFinding"></p>
+     <div class="testActions"><button id="againTest">Wiederholen</button><button id="clearTest">Neu beginnen</button></div>
+    </div>
+    <p class="note">Nur die Abfrage läuft auf dem ESP32. Mit der Fernbedienung veränderst du das Licht selbst. Der Tagesplan läuft weiter. Die Tabelle bleibt bis zum Neustart oder Zurücksetzen im Gerät.</p>
+   </details>
+   <article class="appearance surface"><h2>Darstellung</h2><div class="seg"><button data-theme="auto">System</button><button data-theme="light">Hell</button><button data-theme="dark">Dunkel</button></div></article>
+  </div>
+  <div class="column">
+   <div class="title"><h2 id="installTitle">Auf dem iPhone</h2></div>
+   <div class="surface guide" id="guide">
+    <ol><li>Öffne in Safari im Heim-WLAN <b>http://skylight.local:8080/</b> oder scanne den QR-Code unter «App» am Display.</li><li>Wähle «Teilen» → «Zum Home-Bildschirm». Falls angezeigt, aktiviere «Als Web-App öffnen».</li><li>Ersetze nach dem Update das bisherige Symbol, falls es noch die alte Adresse öffnet.</li></ol>
+    <p>Der Tagesplan läuft auf dem ESP32 weiter, auch wenn das iPhone ausgeschaltet ist. Apple Home bleibt parallel verfügbar.</p>
+   </div>
+   <div id="demoBox" class="surface guide" hidden>
+    <h2>Vorschau ohne Gerät</h2><p>Du siehst ein Beispiel um 18:05 Uhr. Alle Änderungen gelten nur bis zum Neuladen.</p>
+    <button class="plain" id="jump">Nächste Phase simulieren</button>
+    <button class="plain" id="waitExample">Warten auf morgen zeigen</button>
+    <button class="plain" id="startOver">Zurück zum Beispiel</button>
+   </div>
+   <p class="tip" id="privacy">Ohne Anmeldung im Heimnetz. Alle Geräte mit Zugriff auf diese Adresse können Licht und Tagesplan ändern. Keine Portfreigabe einrichten. Unter «App» am ESP32 kannst du den Webzugriff abschalten.</p>
+  </div>
+ </section>
+</main>
+</div>
+<nav hidden aria-label="Navigation">
+ <div>
+  <button data-tab="light"><span data-icon="house"></span>Home</button>
+  <button data-tab="plan"><span data-icon="calendar"></span>Tagesplan</button>
+  <button data-tab="device"><span data-icon="settings"></span>Einstellungen</button>
+ </div>
+</nav>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="confirm"><h2 id="confirmTitle"></h2><p id="explain"></p><button class="primary" id="accept">Jetzt starten</button><button id="cancel" class="plain">Abbrechen</button></dialog>
+<script>/*SCRIPT*/</script>
+</body></html>

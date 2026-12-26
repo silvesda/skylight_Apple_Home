@@ -1,0 +1,14 @@
+Skylight C6, experimentelle Integration. Änderungen für die Bedienung über USB, NimBLE und HomeSpan.
+Lichtansteuerung auf Basis von Renzzauw/esphome-philips-skylight, MIT, Stand a7dd1cbcd295b407dee6b08415fde8dbe4878d7f
+https://github.com/Renzzauw/esphome-philips-skylight
+HomeSpan 2.1.8, MIT https://github.com/HomeSpan/HomeSpan
+Arduino-ESP32 3.3.8 https://github.com/espressif/arduino-esp32/tree/3.3.8 (LGPL-2.1-or-later)
+ESP-IDF 5.5.4 https://github.com/espressif/esp-idf (Apache-2.0 und Hinweise in den Komponenten)
+NimBLE https://github.com/apache/mynewt-nimble (Apache-2.0)
+Schriftzeichen aus DejaVu Sans, in eine kompakte Rasterdarstellung für das Display umgewandelt.
+Register und Anschlüsse nach der Referenz von Waveshare
+https://github.com/waveshareteam/ESP32-C6-Touch-LCD-1.47/tree/643e6d1a0673190658bfc149c97ff8218daf2973
+Espressif esptool-js 0.8.0 https://github.com/espressif/esptool-js
+Web-App 0.4 mit lokalem ESP-IDF HTTP-Server, mDNS und Espressif QR Code Generator
+https://components.espressif.com/components/espressif/qrcode
+https://github.com/nayuki/QR-Code-generator (MIT, QR Code generator library)

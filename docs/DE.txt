@@ -1,0 +1,190 @@
+Skylight C6 0.5 · Update für Windows und iPhone
+Waveshare ESP32-C6-Touch-LCD-1.47 mit 8 MB
+
+Der ESP32 verbindet ein Philips Skylight mit Apple Home. Über die lokale
+Web-App und den Touchscreen kannst du dimmen, Szenen wählen und den
+Verlauf von Sonnenaufgang bis Sonnenuntergang planen. Der Tagesplan
+läuft auf dem ESP32, auch bei ausgeschaltetem iPhone. Unterstützt wird
+das Touch-Modell mit 172 × 320 Pixeln. Home Assistant ist nicht nötig.
+
+Woher kommen die Bluetooth-Befehle?
+
+Die Befehle für Kopplung, Ein/Aus, Dimmen und Szenen stammen aus dem
+MIT-lizenzierten Projekt Renzzauw/esphome-philips-skylight. Für dieses
+Projekt wurde die Funkansteuerung an Arduino und NimBLE angepasst.
+Der ESP32 erzeugt die Nachrichten lokal. Die Version enthält keine
+Aufzeichnungen einer persönlichen Fernbedienung.
+
+Verwendeter Quellstand
+https://github.com/Renzzauw/esphome-philips-skylight/tree/a7dd1cbcd295b407dee6b08415fde8dbe4878d7f
+
+Für den optionalen Status-Test dienten auch die Protokollnotizen von
+jphelan82 und die Bluetooth-Mesh-Spezifikation als Grundlage.
+https://github.com/jphelan82/ha-philips-skylight/blob/main/docs/PROTOCOL.md
+
+Update auf 0.5
+
+Diese Version ist ein Update für die hier erstellte Firmware 0.4, 0.3 oder
+0.3-Test. Sie übernimmt die vorhandene Kopplung mit dem Philips Skylight,
+die WLAN-Konfiguration, Apple Home und die gespeicherten Planzeiten.
+
+Wichtig für dein Heimnetz
+
+Die Web-App auf dem ESP32 hat keine Anmeldung mehr. Wer den ESP32 im Netz
+erreicht, kann den Lichtzustand lesen, das Licht und den Tagesplan ändern
+und den optionalen Status-Test ausführen. Verwende ein privates, geschütztes
+Heimnetz. HTTP über Port 8080 ist unverschlüsselt. Richte keine Portfreigabe
+am Router ein. Für die Fernsteuerung ausser Haus verwende Apple Home mit
+einer erreichbaren Steuerzentrale. Die Apple-Home-Kopplung bleibt geschützt.
+
+So installierst du 0.5
+
+1. Entpacke das ZIP vollständig auf dem Windows-Laptop. Verbinde den ESP32
+   mit einem USB-Datenkabel. Schliesse andere Programme und Tabs, die den
+   seriellen Anschluss verwenden. Beim Update startet der ESP32 neu.
+   Ein laufender Plan kann seine aktuelle Szene und Dimmung erneut senden.
+2. Öffne Update-DE.html in Edge oder Chrome. Klicke auf «ESP32 prüfen
+   und sichern» und wähle «USB JTAG/serial debug unit» bzw. den Espressif-
+   Anschluss. Wenn der Bootloader nicht reagiert, trenne das Kabel, halte
+   BOOT beim Einstecken zwei Sekunden lang gedrückt, lasse die Taste los
+   und wähle den aktuell angezeigten Anschluss.
+3. Klicke auf «Sicherung speichern und Update starten». Wähle einen neuen
+   Dateinamen. Bietet der Browser einen Download an, lade die Sicherung
+   herunter und wähle die eben gespeicherte Datei zur Prüfung wieder aus.
+   Bewahre die 8-MiB-Sicherung privat auf. Sie enthält persönliche Gerätedaten.
+4. Der Assistent vergleicht die Sicherung und die installierte Version. Er
+   schreibt nur das Programm und prüft es. Lass das Kabel bis zur Bestätigung
+   OK4 angeschlossen. OK3 bedeutet, dass die Zielversion bereits installiert ist.
+   Bei dunklem Display nach Abschluss kurz RESET drücken. Bei einem Fehler
+   die Sicherung behalten, den Fehlercode notieren und keine Erstinstallation
+   oder neue Leuchtenkopplung durchführen.
+5. Lass den ESP32 am Strom. Öffne im Heim-WLAN in Safari die neue Adresse
+
+   http://skylight.local:8080/
+
+   Wenn die Seite nicht lädt, tippe am ESP32 oben rechts auf «App». Damit
+   wird ein zuvor deaktivierter Webzugriff aktiviert. Scanne den QR-Code
+   oder gib http:// und die Zahlenadresse samt :8080 unter dem QR-Code ein.
+   Prüfe bei mehreren Geräten, ob der Name skylight.local im Netz eindeutig
+   ist. Das Display zeigt die aktuelle IPv4-Adresse. Der Laptop wird für
+   die spätere Steuerung nicht benötigt.
+6. Erstelle das Symbol «Skylight» in Safari über «Teilen» und «Zum
+   Home-Bildschirm» neu. Wenn «Als Web-App öffnen» erscheint, aktivieren.
+   Das bisherige Symbol kann noch zur früheren Adresse führen. Entferne es,
+   sobald das neue funktioniert. Es ist kein sechsstelliger Web-Code nötig.
+7. Prüfe «Einstellungen» auf Version 0.5 und den Tagesplan auf die gewünschte
+   Startzeit. Bei Bedarf am ESP32 «App» → «Zugriff ausschalten» bestätigen.
+   Damit schaltest du den Webzugriff für alle Geräte ab. Apple Home und der
+   Tagesplan bleiben aktiv. Das erneute Öffnen von «App» aktiviert den Zugriff.
+
+Was sich ändert
+
+Home
+  Das Haus führt zum Licht. Im oberen Bild siehst du den Verlauf und die
+  nächste Änderung. Der rote Strich folgt der Uhr des ESP32. Ausserhalb
+  des aktiven Zeitfensters zeigt die Leiste zusätzlich die Nacht. Bei
+  fehlender Uhrzeit oder Verbindung verschwindet der Strich. Tippe auf
+  den Balken, um zum Tagesplan zu wechseln.
+
+  «Tagesplan fortsetzen» ersetzt Auto Rhythm auf dem iPhone, am Display
+  («Fortsetzen») und in Apple Home. Apple Home kann den alten Namen
+  zwischenspeichern. In diesem Fall benenne den bisherigen Schalter um.
+  Prüfe Automationen, die bisher Auto Rhythm aufgerufen haben. Der
+  Schalter an dieser Stelle löst jetzt das Fortsetzen aus.
+
+  Eine manuelle Änderung über ESP32, Web-App oder Apple Home gilt bis zum
+  nächsten Phasenwechsel. Der Plan läuft im Hintergrund zeitlich weiter.
+  «Fortsetzen» sendet die aktuelle Planphase erneut. Die Helligkeit nähert
+  sich mit relativen Dimmschritten an. Das kann einige Sekunden dauern.
+  Ein laufender einmaliger Ablauf behält seinen eigenen Startzeitpunkt.
+
+  Ausschalten beendet den Durchlauf. Wenn die tägliche Wiederholung aktiv
+  ist und du dich noch im heutigen Lichtfenster befindest, kannst du mit
+  «Fortsetzen» ausdrücklich wieder einsteigen. Das kann das Licht einschalten.
+  Ausserhalb des Fensters startet dadurch kein neuer Tag. Ist die tägliche
+  Wiederholung deaktiviert und kein Ablauf aktiv, wähle «Aufstehen».
+  Die Philips-Originalfernbedienung kann den Modus verändern, ohne dass
+  der ESP32 die Änderung erkennt.
+
+Tagesplan
+  Passe mit Plus und Minus die Startzeit an. Tippe auf den Stift neben
+  «Verlauf». Der farbige Balken und die Liste zeigen den Entwurf sofort an.
+  «Tagesplan speichern» übernimmt die Einstellungen zusammen. Tippe auf
+  «Abbrechen», um die Änderungen seit Öffnen des Editors zu verwerfen.
+
+  «Hellphase» stellt die Gesamtdauer von 2 bis 22 Stunden in Schritten
+  von 30 Minuten ein. Die beiden Rest-Phasen dauern zusätzlich je 30 Minuten.
+  Die gewählte Dauer gilt in Schweizer Ortszeit mit Sommerzeitumstellung.
+
+  Relax, Refresh und Energize dauern morgens und abends gleich lang.
+  Ein Tipp ändert jede der beiden Phasen um 15 Minuten. Focus in der Mitte
+  ändert sich in Schritten von 30 Minuten. Die benachbarten Szenen gleichen
+  die Differenz aus, ohne die eingestellte Hellphase zu verändern.
+  Wenn du die Hellphase änderst, wird zuerst Focus angepasst. Ist Focus
+  schon bei 30 Minuten, verkürzt sich das längste übrige Paar.
+
+  Beispiel mit 12 Stunden Hellphase und den ursprünglichen Zeiten
+  Viermal Minus bei Energize ergibt morgens und abends je 1 Stunde.
+  Refresh dauert dann je 1 Stunde 30 Minuten und Focus 5 Stunden.
+  Mit 11 Stunden Hellphase bleiben davon 4 Stunden Focus übrig.
+
+  Der aktuelle Durchlauf behält seine Zeiten bis zum Ende. Der neue
+  Verlauf gilt ab dem nächsten Start. Um ihn sofort von vorn zu starten,
+  speichere zuerst und tippe dann auf «Aufstehen». Am ESP32 geht das
+  Bearbeiten über Tagesplan → Verlauf → Ändern. Die Werte stehen dort
+  in Stunden und Minuten. Mit «Übernehmen» und «Speichern» bestätigen.
+
+  «Automationen» enthält die beiden einmaligen
+  Aktionen «Aufstehen» und «Zu Bett gehen». Die Abendautomation startet
+  erst nach bestätigtem Einschaltzustand und dimmt in 30 Minuten bis Aus.
+
+  Beispiel mit Start 06:30 Uhr und Aufteilung 2 / 4 / 2 Stunden
+
+  06:30  Rest · aufdimmen
+  07:00  Relax
+  08:00  Refresh
+  09:00  Energize
+  11:00  Focus
+  15:00  Energize
+  17:00  Refresh
+  18:00  Relax
+  19:00  Rest · abdimmen
+  19:30  Aus
+
+  Im Beispiel ist es zwölf Stunden hell, dazu kommen zweimal 30 Minuten
+  Rest. Die Startzeit folgt der Schweizer Ortszeit. Die Phasen laufen nach
+  verstrichener Zeit. Bei einem Wechsel der Sommerzeit können sich während
+  des Durchlaufs lokale Uhrzeiten gegenüber der Vorschau verschieben.
+
+Einstellungen
+  Das Zahnrad öffnet die Übersicht mit WLAN-Signal, Bluetooth-Rückmeldung,
+  Alter der letzten Antwort, Zeitquelle, Uhrzeit, Apple Home und Planstatus.
+  Die Zeitsynchronisation erfolgt nach dem Start im WLAN über NTP.
+  Bei WLAN-Ausfall läuft die einmal synchronisierte Uhr weiter. Der ESP32
+  versucht selbständig, das WLAN wieder zu erreichen. Er startet den
+  Webdienst bei erneutem Verbindungsaufbau oder geänderter IP-Adresse neu
+  und prüft regelmässig, ob der Dienst arbeitet. Die Web-App holt den
+  Status bei Rückkehr in den Vordergrund neu. Offline angeforderte
+  Schaltbefehle werden nicht nachträglich gesendet.
+
+  Das Skylight meldet An und Aus. Die zuletzt gesendete Szene und der
+  Zeitplan sind keine Messung des tatsächlichen Lichts. Unter «Status-Test»
+  kannst du optional die Rückmeldungen vergleichen. Wähle an der Original-
+  fernbedienung zuerst Refresh, dann einmal Dim down, dann Rest. Warte
+  nach jeder Taste mindestens fünf Sekunden, tippe auf «Jetzt abfragen»
+  und warte auf die neue Spalte, bevor du weitermachst. Während der Abfrage
+  nichts umschalten. Fehlende Antworten, Farbtemperaturen und Szenennummern
+  nicht als gesicherte Lichtmessungen interpretieren. Die Rohdaten bleiben
+  bis zum Löschen oder Neustart im Arbeitsspeicher. Stelle hinterher die
+  gewünschte Szene wieder her.
+
+Rückkehr zu 0.4
+
+Öffne Restore-0.4-DE.html. Das Programm installiert die deutsche 0.4
+mit fester Hellphase. Lege wieder eine neue Sicherung an. Die Fassung
+0.4 liest den alten Plan aus dem eigenen Speicherbereich. Prüfe deshalb
+Startzeit und Wiederholung nach jedem Versionswechsel. Bei einem erneuten
+Update liest 0.5 den zuletzt in 0.5 gespeicherten Plan.
+
+Demo-DE.html ist eine interaktive Vorschau mit Beispieldaten ohne Zugriff
+auf deine Leuchte. Setup.html ist nur für die Ersteinrichtung gedacht.

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skylight · __TITLE__</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f4;color:#19303c;font:16px/1.5 "Segoe UI",system-ui,sans-serif}main{max-width:655px;margin:clamp(15px,5vh,60px) auto;padding:0 15px}header{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:650;letter-spacing:.05em;color:#40606b;padding:0 6px 16px}header i{width:26px;height:26px;border-radius:7px;border:2px solid #086a5a;display:grid;place-items:center}header i:before{content:"";width:10px;height:10px;background:#127261;border-radius:3px}article{background:white;border-radius:21px;border:1px solid #dae4e5;box-shadow:0 12px 25px #193b440a;overflow:hidden}section,details{padding:clamp(18px,5vw,31px)}section{padding-bottom:20px}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(26px,5vw,34px);letter-spacing:-.04em;line-height:1.2}h2{font-size:19px;line-height:1.3;margin-bottom:6px}small,.hint,details,footer{font-size:14px;color:#465f69}footer{font-size:13px;padding:14px 8px}.tag{font:600 13px/1.4 Consolas,monospace;letter-spacing:.04em;color:#0b6a58;margin-bottom:8px}#panel{margin:20px 0;background:#eef6f4;color:#165549;padding:17px;border-radius:12px}#panel.warn{background:#fff1de;color:#70440b}#panel p{margin:0;font-size:15px}progress{display:block;width:100%;height:10px;accent-color:#00846c;margin:14px 0 1px}button,a.button{display:block;background:#086a58;border:none;border-radius:11px;width:100%;font:600 16px/1.4 "Segoe UI",system-ui;padding:13px 8px;text-align:center;cursor:pointer;text-decoration:none;color:white;margin:10px 0}button:hover,a.button:hover{background:#035344}button.alt{color:#09614f;background:#e8f4ef}button:disabled{cursor:wait;opacity:.65}#note{margin:14px 0 0}#reset{font-weight:600;color:#794e0c}details{border-top:1px solid #e3e9ea;padding-block:16px}details p{margin:10px 0 0}summary{cursor:pointer;color:#29414e;font-weight:600}code,pre{font:13px/1.4 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}#hash{display:block;margin:8px 0 0}pre{font-size:12px;max-height:220px;overflow:auto}[hidden]{display:none!important}label{display:flex;align-items:flex-start;gap:8px;margin:12px 0}input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:#086a58}
+</style>
+<main>
+<header><i></i>SKYLIGHT &nbsp;/&nbsp; WINDOWS &amp; USB</header>
+<article><section>
+<div class="tag">WAVESHARE · __FROM__ → __TO__</div>
+<h1>__TITLE__</h1>
+<p>__INTRO__</p>
+<p>Schliesse andere Skylight-Tabs und serielle Programme, sobald sie fertig sind. Lass den ESP32 am USB-Kabel. Der Assistent prüft den Startmodus, das Board und die installierte Version.</p>
+<div id="panel" role="status"><h2 id="title">1 · USB auswählen</h2>
+<p id="message">Wähle «USB JTAG/serial debug unit» oder den Espressif-Anschluss aus. Beim Prüfen kann das Board neu starten.</p>
+<progress id="progress" max="100" value="0" hidden></progress></div>
+<button id="connect">ESP32 prüfen und sichern</button>
+<div id="write" hidden>
+<p>Der nächste Schritt speichert deine Sicherung lokal. Der Assistent vergleicht die Datei und aktualisiert anschliessend nur den Programmteil auf __TO__. Kopplungen und Tagesplan bleiben im separaten Speicher.</p>
+<button id="save">Sicherung speichern und Update starten</button>
+<div id="fallback" hidden>
+<a class="button" id="download">Sicherung herunterladen</a>
+<label>Gerade gespeicherte Datei zur Prüfung und zum Update auswählen<input type="file" id="file" accept=".bin"></label>
+</div>
+<button class="alt" id="abort">Ohne Update beenden</button>
+</div>
+<p class="hint">Die Sicherung enthält private Gerätedaten. Bewahre sie auf deinem Computer auf. Das Update beginnt erst nach dem Vergleich. Bis zum Abschluss das Kabel eingesteckt lassen.</p>
+</section>
+<details><summary>Hilfe zum USB-Anschluss</summary><p>Öffne den Link direkt in Edge oder Chrome unter Windows. Falls der Bootloader schweigt, halte beim Einstecken BOOT für zwei Sekunden gedrückt. Wähle dann den neu erschienenen COM-Anschluss. Wenn Windows kein Gerät anzeigt, verwende ein USB-Datenkabel und einen direkten USB-Anschluss ohne Hub.</p></details>
+<details><summary>Quellennachweise und Lizenzen</summary><pre>__LICENSES__</pre></details>
+</article><footer>Waveshare ESP32-C6-Touch-LCD-1.47 · 8 MB · Firmware __TO__</footer>
+</main>
+<script>__CODE__</script></html>
