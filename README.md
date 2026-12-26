@@ -10,6 +10,11 @@ The board pairs with one lamp as a second remote and runs the schedule even when
 
 <img src="docs/home.png" width="285" alt="Home showing Relax at 18:05 with a red time marker"> <img src="docs/editor390.png" width="285" alt="Timeline editor with an eleven-hour bright period">
 
+## Downloads · 0.5
+
+- [Windows update and offline demos · EN / DE](https://github.com/silvesda/skylight_Apple_Home/raw/refs/heads/main/downloads/Skylight-C6-0.5-Windows.zip) for existing Skylight C6 installations. Extract the ZIP before opening the HTML files.
+- [Full project ZIP for new boards](https://github.com/silvesda/skylight_Apple_Home/archive/refs/heads/main.zip) with the firmware and USB setup page. Read the [first installation guide](#first-installation-on-a-new-board) before flashing.
+
 ## Try it offline
 
 Download the project ZIP, extract it and open [Demo-EN.html](downloads/Demo-EN.html) or [Demo-DE.html](downloads/Demo-DE.html) locally. These demos use simulated data. Open **Schedule → Timeline → pencil** to edit daylight and individual phases. Try the controls under Settings to simulate time passing.
